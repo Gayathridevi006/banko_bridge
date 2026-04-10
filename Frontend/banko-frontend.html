@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Banko – Compare Loans Across Banks</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --primary: #00b386;
+      --primary-dark: #008f6b;
+      --primary-light: #e6f9f5;
+      --accent: #ff6b35;
+      --accent-light: #fff3ee;
+      --blue: #3b82f6;
+      --blue-light: #eff6ff;
+      --yellow: #f59e0b;
+      --yellow-light: #fffbeb;
+      --red: #ef4444;
+      --text: #1a1a2e;
+      --text-2: #4a5568;
+      --text-3: #9ca3af;
+      --bg: #ffffff;
+      --bg-2: #f8fafb;
+      --bg-3: #f0f4f8;
+      --border: #e2e8f0;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+      --radius: 14px;
+      --radius-sm: 8px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.6; }
+    a { color: var(--primary); text-decoration: none; }
+
+    /* ── NAV ──────────────────────────────────────────────── */
+    .nav {
+      position: sticky; top: 0; z-index: 100;
+      background: #fff; border-bottom: 1px solid var(--border);
+      padding: 0 32px; height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .nav-logo { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+    .nav-logo span { color: var(--primary); }
+    .nav-links { display: flex; gap: 8px; align-items: center; }
+    .nav-link { padding: 8px 14px; border-radius: var(--radius-sm); font-weight: 500; font-size: 14px; color: var(--text-2); cursor: pointer; border: none; background: none; transition: all 0.15s; }
+    .nav-link:hover { background: var(--bg-2); color: var(--text); }
+    .nav-link.active { color: var(--primary); background: var(--primary-light); }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 20px; border-radius: var(--radius-sm); font-weight: 600; font-size: 14px; cursor: pointer; border: none; transition: all 0.15s; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-outline:hover { background: var(--primary-light); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #e85e2a; }
+    .btn-ghost { background: var(--bg-3); color: var(--text-2); }
+    .btn-ghost:hover { background: var(--border); }
+    .btn-sm { padding: 6px 14px; font-size: 13px; }
+    .btn-lg { padding: 13px 28px; font-size: 16px; border-radius: 10px; }
+    .btn-block { width: 100%; justify-content: center; }
+
+    /* ── LAYOUT ───────────────────────────────────────────── */
+    .page { min-height: calc(100vh - 64px); }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    .section { padding: 60px 0; }
+    .section-sm { padding: 36px 0; }
+
+    /* ── HERO ─────────────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(135deg, #f0faf7 0%, #e8f5f1 40%, #fff9f5 100%);
+      padding: 72px 0 60px; border-bottom: 1px solid var(--border);
+    }
+    .hero-inner { display: flex; gap: 64px; align-items: center; }
+    .hero-text { flex: 1; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--primary-light); color: var(--primary-dark); font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 100px; margin-bottom: 20px; }
+    .hero-badge::before { content: '✦'; }
+    .hero h1 { font-size: 48px; font-weight: 800; line-height: 1.15; letter-spacing: -1.5px; color: var(--text); margin-bottom: 16px; }
+    .hero h1 em { color: var(--primary); font-style: normal; }
+    .hero p { font-size: 17px; color: var(--text-2); margin-bottom: 32px; max-width: 480px; }
+    .hero-stats { display: flex; gap: 32px; margin-top: 32px; }
+    .hero-stat { }
+    .hero-stat-num { font-size: 26px; font-weight: 800; color: var(--text); }
+    .hero-stat-label { font-size: 13px; color: var(--text-3); margin-top: 2px; }
+    .hero-card { flex: 0 0 360px; }
+
+    /* ── SEARCH CARD ─────────────────────────────────────── */
+    .search-card {
+      background: #fff; border-radius: 20px; padding: 32px;
+      box-shadow: var(--shadow-md); border: 1px solid var(--border);
+    }
+    .search-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 24px; }
+    .loan-type-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
+    .loan-tab { padding: 7px 14px; border-radius: 100px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1.5px solid var(--border); color: var(--text-2); background: #fff; transition: all 0.15s; }
+    .loan-tab:hover { border-color: var(--primary); color: var(--primary); }
+    .loan-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* ── FORM ─────────────────────────────────────────────── */
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .form-control {
+      width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); font-size: 15px; font-family: inherit;
+      color: var(--text); background: #fff; transition: border-color 0.15s;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,179,134,0.12); }
+    .form-control::placeholder { color: var(--text-3); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-hint { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+    .form-error { font-size: 12px; color: var(--red); margin-top: 4px; }
+
+    /* ── CARDS ────────────────────────────────────────────── */
+    .card { background: #fff; border-radius: var(--radius); border: 1px solid var(--border); padding: 24px; box-shadow: var(--shadow); }
+    .card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); transition: all 0.2s; }
+
+    /* ── LOAN RESULT CARD ─────────────────────────────────── */
+    .loan-card {
+      background: #fff; border-radius: var(--radius); border: 1px solid var(--border);
+      padding: 24px; display: flex; gap: 20px; align-items: flex-start;
+      box-shadow: var(--shadow); transition: all 0.2s; position: relative;
+      overflow: hidden;
+    }
+    .loan-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .loan-card-badge {
+      position: absolute; top: 0; right: 0; background: var(--primary);
+      color: #fff; font-size: 11px; font-weight: 700; padding: 4px 12px;
+      border-radius: 0 var(--radius) 0 var(--radius-sm); letter-spacing: 0.06em;
+    }
+    .loan-card-badge.orange { background: var(--accent); }
+    .loan-card-badge.blue { background: var(--blue); }
+    .bank-logo { width: 56px; height: 56px; border-radius: 12px; background: var(--bg-3); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; color: var(--primary); flex-shrink: 0; border: 1px solid var(--border); }
+    .loan-card-body { flex: 1; }
+    .bank-name { font-size: 13px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; }
+    .loan-name { font-size: 17px; font-weight: 700; color: var(--text); margin: 2px 0 12px; }
+    .loan-stats { display: flex; gap: 24px; flex-wrap: wrap; }
+    .loan-stat { }
+    .loan-stat-val { font-size: 20px; font-weight: 800; color: var(--text); }
+    .loan-stat-val.green { color: var(--primary); }
+    .loan-stat-label { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+    .loan-card-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; justify-content: center; }
+
+    /* ── FILTER SIDEBAR ───────────────────────────────────── */
+    .filter-sidebar { width: 260px; flex-shrink: 0; }
+    .filter-card { background: #fff; border-radius: var(--radius); border: 1px solid var(--border); padding: 20px; }
+    .filter-title { font-size: 15px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+    .filter-section { margin-bottom: 20px; }
+    .filter-section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-bottom: 10px; }
+    .filter-options { display: flex; flex-direction: column; gap: 6px; }
+    .filter-option { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .filter-option input { accent-color: var(--primary); width: 15px; height: 15px; }
+    .filter-option label { font-size: 14px; color: var(--text-2); cursor: pointer; }
+    .range-labels { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--text-3); }
+    input[type=range] { width: 100%; accent-color: var(--primary); }
+
+    /* ── MAIN LAYOUT ──────────────────────────────────────── */
+    .main-layout { display: flex; gap: 28px; align-items: flex-start; }
+    .results-area { flex: 1; }
+
+    /* ── TABS ─────────────────────────────────────────────── */
+    .tabs { display: flex; gap: 2px; border-bottom: 2px solid var(--border); margin-bottom: 28px; }
+    .tab { padding: 11px 20px; font-weight: 600; font-size: 14px; cursor: pointer; color: var(--text-3); border-bottom: 2px solid transparent; margin-bottom: -2px; border-radius: 6px 6px 0 0; transition: all 0.15s; }
+    .tab:hover { color: var(--text); background: var(--bg-2); }
+    .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* ── BADGES / CHIPS ───────────────────────────────────── */
+    .chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 100px; font-size: 12px; font-weight: 600; }
+    .chip-green { background: var(--primary-light); color: var(--primary-dark); }
+    .chip-orange { background: var(--accent-light); color: var(--accent); }
+    .chip-blue { background: var(--blue-light); color: var(--blue); }
+    .chip-yellow { background: var(--yellow-light); color: var(--yellow); }
+
+    /* ── AUTH MODAL ───────────────────────────────────────── */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+    .modal { background: #fff; border-radius: 20px; width: 480px; max-width: 95vw; max-height: 90vh; overflow-y: auto; padding: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); animation: slideUp 0.2s ease; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-logo { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+    .modal-logo span { color: var(--primary); }
+    .modal h2 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; }
+    .modal p { color: var(--text-2); margin-bottom: 28px; font-size: 14px; }
+    .modal-close { float: right; background: var(--bg-3); border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+    .signup-role-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 28px; }
+    .role-card { border: 2px solid var(--border); border-radius: var(--radius-sm); padding: 16px; text-align: center; cursor: pointer; transition: all 0.15s; }
+    .role-card:hover { border-color: var(--primary); background: var(--primary-light); }
+    .role-card.active { border-color: var(--primary); background: var(--primary-light); }
+    .role-card-icon { font-size: 28px; margin-bottom: 8px; }
+    .role-card-title { font-weight: 700; font-size: 15px; }
+    .role-card-sub { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+    .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--text-3); font-size: 13px; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .switch-link { text-align: center; font-size: 14px; color: var(--text-2); margin-top: 20px; }
+    .switch-link a { font-weight: 600; color: var(--primary); cursor: pointer; }
+    .stepper { display: flex; justify-content: space-between; margin-bottom: 28px; position: relative; }
+    .stepper::before { content: ''; position: absolute; top: 16px; left: 10%; right: 10%; height: 2px; background: var(--border); z-index: 0; }
+    .step { display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 1; flex: 1; }
+    .step-dot { width: 32px; height: 32px; border-radius: 50%; background: var(--border); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--text-3); transition: all 0.2s; }
+    .step-dot.active { background: var(--primary); color: #fff; }
+    .step-dot.done { background: var(--primary); color: #fff; }
+    .step-label { font-size: 11px; font-weight: 600; color: var(--text-3); text-align: center; }
+    .step-label.active { color: var(--primary); }
+
+    /* ── BANK DASHBOARD ───────────────────────────────────── */
+    .dashboard { display: grid; grid-template-columns: 240px 1fr; gap: 0; min-height: calc(100vh - 64px); }
+    .sidebar { background: var(--bg-2); border-right: 1px solid var(--border); padding: 24px 16px; }
+    .sidebar-menu { display: flex; flex-direction: column; gap: 2px; }
+    .sidebar-item { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; cursor: pointer; color: var(--text-2); transition: all 0.15s; }
+    .sidebar-item:hover { background: var(--border); color: var(--text); }
+    .sidebar-item.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+    .sidebar-item-icon { font-size: 16px; }
+    .dashboard-content { padding: 32px; }
+    .page-header { margin-bottom: 28px; }
+    .page-header h2 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+    .page-header p { font-size: 14px; color: var(--text-2); margin-top: 4px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+    .stat-card { background: #fff; border-radius: var(--radius); border: 1px solid var(--border); padding: 20px; }
+    .stat-card-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 12px; }
+    .stat-card-val { font-size: 26px; font-weight: 800; color: var(--text); }
+    .stat-card-label { font-size: 13px; color: var(--text-3); margin-top: 2px; }
+
+    /* ── TABLE ────────────────────────────────────────────── */
+    .table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: var(--bg-2); padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--border); }
+    td { padding: 14px 16px; font-size: 14px; color: var(--text-2); border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg-2); }
+
+    /* ── COMPARE TABLE ────────────────────────────────────── */
+    .compare-table th:first-child, .compare-table td:first-child { background: var(--bg-2); font-weight: 600; color: var(--text); width: 180px; }
+    .compare-table td { text-align: center; }
+    .compare-best { background: var(--primary-light) !important; color: var(--primary-dark) !important; font-weight: 700; }
+
+    /* ── EMI WIDGET ───────────────────────────────────────── */
+    .emi-widget { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); border-radius: var(--radius); padding: 28px; color: #fff; }
+    .emi-widget h3 { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+    .emi-result { background: rgba(255,255,255,0.15); border-radius: var(--radius-sm); padding: 20px; margin-top: 20px; }
+    .emi-amount { font-size: 36px; font-weight: 800; }
+    .emi-label { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+    .emi-breakdown { display: flex; gap: 20px; margin-top: 16px; }
+    .emi-item { }
+    .emi-item-val { font-size: 16px; font-weight: 700; }
+    .emi-item-label { font-size: 12px; opacity: 0.7; }
+
+    /* ── BANK PORTAL CARDS ────────────────────────────────── */
+    .portal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .portal-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; transition: all 0.2s; }
+    .portal-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .portal-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .portal-bank-icon { width: 44px; height: 44px; border-radius: 10px; background: var(--primary-light); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: var(--primary); }
+    .portal-bank-name { font-weight: 700; font-size: 15px; }
+    .portal-bank-type { font-size: 12px; color: var(--text-3); }
+    .portal-links { display: flex; flex-direction: column; gap: 8px; }
+    .portal-link-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--bg-2); border-radius: var(--radius-sm); font-size: 13px; color: var(--text-2); text-decoration: none; transition: all 0.15s; }
+    .portal-link-item:hover { background: var(--primary-light); color: var(--primary); }
+    .portal-link-item span { flex: 1; }
+
+    /* ── CONTACT ──────────────────────────────────────────── */
+    .contact-layout { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; align-items: start; }
+    .contact-info-card { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius: var(--radius); padding: 36px; color: #fff; }
+    .contact-info-card h3 { font-size: 22px; font-weight: 800; margin-bottom: 12px; }
+    .contact-info-card p { opacity: 0.85; font-size: 14px; margin-bottom: 28px; }
+    .contact-methods { display: flex; flex-direction: column; gap: 16px; }
+    .contact-method { display: flex; gap: 14px; align-items: flex-start; }
+    .contact-method-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .contact-method-text {}
+    .contact-method-title { font-weight: 700; font-size: 14px; }
+    .contact-method-val { font-size: 13px; opacity: 0.8; margin-top: 2px; }
+
+    /* ── ALERTS ───────────────────────────────────────────── */
+    .alert { padding: 12px 16px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; margin-bottom: 16px; }
+    .alert-success { background: var(--primary-light); color: var(--primary-dark); border: 1px solid rgba(0,179,134,0.25); }
+    .alert-error { background: #fef2f2; color: var(--red); border: 1px solid rgba(239,68,68,0.25); }
+    .alert-info { background: var(--blue-light); color: var(--blue); border: 1px solid rgba(59,130,246,0.25); }
+
+    /* ── FOOTER ───────────────────────────────────────────── */
+    .footer { background: var(--text); color: #fff; padding: 48px 0 24px; margin-top: 80px; }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 40px; }
+    .footer-logo { font-size: 22px; font-weight: 800; color: #fff; }
+    .footer-logo span { color: var(--primary); }
+    .footer-desc { font-size: 14px; color: rgba(255,255,255,0.5); margin-top: 10px; line-height: 1.7; }
+    .footer-col-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.4); margin-bottom: 14px; }
+    .footer-links { display: flex; flex-direction: column; gap: 8px; }
+    .footer-link { font-size: 14px; color: rgba(255,255,255,0.6); cursor: pointer; transition: color 0.15s; }
+    .footer-link:hover { color: var(--primary); }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: rgba(255,255,255,0.3); }
+
+    /* ── TOAST ────────────────────────────────────────────── */
+    .toast { position: fixed; bottom: 24px; right: 24px; background: var(--text); color: #fff; padding: 14px 20px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; box-shadow: var(--shadow-md); z-index: 999; animation: fadeInUp 0.3s ease; max-width: 340px; }
+    .toast.success { background: var(--primary); }
+    .toast.error { background: var(--red); }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── UTILS ────────────────────────────────────────────── */
+    .flex { display: flex; }
+    .flex-center { display: flex; align-items: center; }
+    .gap-8 { gap: 8px; }
+    .gap-12 { gap: 12px; }
+    .gap-16 { gap: 16px; }
+    .mt-8 { margin-top: 8px; }
+    .mt-16 { margin-top: 16px; }
+    .mt-24 { margin-top: 24px; }
+    .mb-16 { margin-bottom: 16px; }
+    .mb-24 { margin-bottom: 24px; }
+    .text-sm { font-size: 13px; }
+    .text-xs { font-size: 12px; }
+    .text-muted { color: var(--text-3); }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .text-primary { color: var(--primary); }
+    .text-accent { color: var(--accent); }
+    .hidden { display: none; }
+    .results-count { font-size: 14px; color: var(--text-2); margin-bottom: 16px; }
+    .results-count strong { color: var(--text); }
+    .sort-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 14px; color: var(--text-2); }
+    .sort-bar select { padding: 7px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; font-family: inherit; outline: none; }
+    .empty-state { text-align: center; padding: 60px 24px; color: var(--text-3); }
+    .empty-state-icon { font-size: 48px; margin-bottom: 16px; }
+    .empty-state h3 { font-size: 18px; font-weight: 700; color: var(--text-2); margin-bottom: 8px; }
+    .loading { display: flex; align-items: center; justify-content: center; padding: 48px; }
+    .spinner { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .section-header h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+
+    @media (max-width: 768px) {
+      .hero-inner { flex-direction: column; gap: 32px; }
+      .hero-card { width: 100%; }
+      .main-layout { flex-direction: column; }
+      .filter-sidebar { width: 100%; }
+      .dashboard { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .stat-grid { grid-template-columns: 1fr 1fr; }
+      .contact-layout { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<!-- React + Babel CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useCallback, useContext, createContext } = React;
+
+// ── APP CONTEXT ───────────────────────────────────────────────────────────────
+const AppContext = createContext(null);
+
+// ── MOCK DATA ─────────────────────────────────────────────────────────────────
+const MOCK_LOANS = [
+  { id:1, bank_id:1, bank:{ bank_name:"State Bank of India", bank_code:"SBI", bank_type:"public" }, loan_type:"home", product_name:"SBI Regular Home Loan", min_amount:300000, max_amount:50000000, min_tenure_months:12, max_tenure_months:360, min_interest_rate:8.50, max_interest_rate:9.85, processing_fee_percent:0.35, processing_fee_min:2000, processing_fee_max:10000, prepayment_penalty:"Nil", min_credit_score:650, features:"Tax Benefits,Balance Transfer,Doorstep Service" },
+  { id:2, bank_id:2, bank:{ bank_name:"HDFC Bank", bank_code:"HDFC", bank_type:"private" }, loan_type:"home", product_name:"HDFC Home Loan", min_amount:500000, max_amount:100000000, min_tenure_months:12, max_tenure_months:360, min_interest_rate:8.75, max_interest_rate:9.65, processing_fee_percent:0.50, processing_fee_min:3000, processing_fee_max:20000, prepayment_penalty:"Nil for floating", min_credit_score:700, features:"PMAY Benefits,Flexible EMI,Online Approval" },
+  { id:3, bank_id:3, bank:{ bank_name:"ICICI Bank", bank_code:"ICICI", bank_type:"private" }, loan_type:"personal", product_name:"ICICI Personal Loan", min_amount:50000, max_amount:5000000, min_tenure_months:12, max_tenure_months:72, min_interest_rate:10.65, max_interest_rate:16.00, processing_fee_percent:2.25, processing_fee_min:1500, processing_fee_max:25000, prepayment_penalty:"5% of outstanding", min_credit_score:720, features:"Instant Approval,Zero Collateral,Flexible Repayment" },
+  { id:4, bank_id:4, bank:{ bank_name:"Axis Bank", bank_code:"AXIS", bank_type:"private" }, loan_type:"personal", product_name:"Axis Personal Loan", min_amount:50000, max_amount:4000000, min_tenure_months:12, max_tenure_months:60, min_interest_rate:10.49, max_interest_rate:22.00, processing_fee_percent:1.50, processing_fee_min:1000, processing_fee_max:15000, prepayment_penalty:"2% after 12 EMIs", min_credit_score:700, features:"Quick Disbursal,Minimal Docs,Overdraft Facility" },
+  { id:5, bank_id:5, bank:{ bank_name:"Kotak Mahindra Bank", bank_code:"KOTAK", bank_type:"private" }, loan_type:"car", product_name:"Kotak Car Loan", min_amount:100000, max_amount:10000000, min_tenure_months:12, max_tenure_months:84, min_interest_rate:7.99, max_interest_rate:12.00, processing_fee_percent:0.50, processing_fee_min:2000, processing_fee_max:10000, prepayment_penalty:"Nil after 6 months", min_credit_score:680, features:"100% Finance,New & Used Cars,Attractive Rates" },
+  { id:6, bank_id:6, bank:{ bank_name:"Punjab National Bank", bank_code:"PNB", bank_type:"public" }, loan_type:"education", product_name:"PNB Saraswati Education Loan", min_amount:400000, max_amount:4000000, min_tenure_months:12, max_tenure_months:180, min_interest_rate:8.10, max_interest_rate:10.50, processing_fee_percent:0, processing_fee_min:0, processing_fee_max:0, prepayment_penalty:"Nil", min_credit_score:600, features:"Study Abroad,Tax Benefits,Moratorium Period,All Courses" },
+  { id:7, bank_id:1, bank:{ bank_name:"State Bank of India", bank_code:"SBI", bank_type:"public" }, loan_type:"car", product_name:"SBI Car Loan", min_amount:100000, max_amount:15000000, min_tenure_months:12, max_tenure_months:84, min_interest_rate:8.65, max_interest_rate:10.15, processing_fee_percent:0.51, processing_fee_min:1000, processing_fee_max:15000, prepayment_penalty:"Nil", min_credit_score:650, features:"Lowest Rate,Quick Disbursal,New/Used Vehicles" },
+  { id:8, bank_id:3, bank:{ bank_name:"ICICI Bank", bank_code:"ICICI", bank_type:"private" }, loan_type:"business", product_name:"ICICI Business Loan", min_amount:100000, max_amount:20000000, min_tenure_months:12, max_tenure_months:84, min_interest_rate:10.85, max_interest_rate:19.00, processing_fee_percent:2.00, processing_fee_min:5000, processing_fee_max:50000, prepayment_penalty:"2%", min_credit_score:720, features:"Collateral Free,Overdraft Option,Fast Processing" },
+  { id:9, bank_id:7, bank:{ bank_name:"Bank of Baroda", bank_code:"BOB", bank_type:"public" }, loan_type:"gold", product_name:"BOB Gold Loan", min_amount:25000, max_amount:10000000, min_tenure_months:3, max_tenure_months:36, min_interest_rate:8.85, max_interest_rate:11.00, processing_fee_percent:0.50, processing_fee_min:500, processing_fee_max:5000, prepayment_penalty:"Nil", min_credit_score:0, features:"No Credit Score Needed,Instant Approval,Low Rate" },
+];
+
+const BANK_PORTALS = [
+  { code:"sbi", name:"State Bank of India", type:"Public Sector", portal:"https://sbi.co.in", loans:"https://sbi.co.in/web/personal-banking/loans", contact:"https://sbi.co.in/web/home/contact-us", icon:"S" },
+  { code:"hdfc", name:"HDFC Bank", type:"Private Sector", portal:"https://www.hdfcbank.com", loans:"https://www.hdfcbank.com/personal/borrow/popular-loans", contact:"https://www.hdfcbank.com/personal/tools-and-calculators/contact-us", icon:"H" },
+  { code:"icici", name:"ICICI Bank", type:"Private Sector", portal:"https://www.icicibank.com", loans:"https://www.icicibank.com/personal-banking/loans", contact:"https://www.icicibank.com/contact-us", icon:"I" },
+  { code:"axis", name:"Axis Bank", type:"Private Sector", portal:"https://www.axisbank.com", loans:"https://www.axisbank.com/retail/loans", contact:"https://www.axisbank.com/about-us/contact-us", icon:"A" },
+  { code:"kotak", name:"Kotak Mahindra Bank", type:"Private Sector", portal:"https://www.kotak.com", loans:"https://www.kotak.com/en/personal-banking/loans.html", contact:"https://www.kotak.com/en/contact-us.html", icon:"K" },
+  { code:"pnb", name:"Punjab National Bank", type:"Public Sector", portal:"https://www.pnbindia.in", loans:"https://www.pnbindia.in/retail-loans.html", contact:"https://www.pnbindia.in/contactus.html", icon:"P" },
+  { code:"bob", name:"Bank of Baroda", type:"Public Sector", portal:"https://www.bankofbaroda.in", loans:"https://www.bankofbaroda.in/personal-banking/loans", contact:"https://www.bankofbaroda.in/contact-us", icon:"B" },
+];
+
+const LOAN_TYPES = ["all","home","personal","car","education","business","gold"];
+const LOAN_TYPE_ICONS = { home:"🏠", personal:"💳", car:"🚗", education:"🎓", business:"💼", gold:"🥇", all:"🏦" };
+const LOAN_TYPE_LABELS = { home:"Home Loan", personal:"Personal Loan", car:"Car Loan", education:"Education Loan", business:"Business Loan", gold:"Gold Loan", all:"All Loans" };
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+const fmt = (n) => new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', maximumFractionDigits:0 }).format(n);
+const fmtNum = (n) => new Intl.NumberFormat('en-IN').format(n);
+const calcEMI = (P, r_annual, n) => {
+  const r = r_annual / (12 * 100);
+  if (r === 0) return P / n;
+  return P * r * Math.pow(1+r,n) / (Math.pow(1+r,n) - 1);
+};
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+function Toast({ msg, type, onClose }) {
+  useEffect(() => { const t = setTimeout(onClose, 3000); return () => clearTimeout(t); }, []);
+  return <div className={`toast ${type}`}>{msg}</div>;
+}
+
+// ── NAV ───────────────────────────────────────────────────────────────────────
+function Nav({ page, setPage, user, setUser, openAuth }) {
+  return (
+    <nav className="nav">
+      <div className="nav-logo" style={{cursor:'pointer'}} onClick={()=>setPage('home')}>
+        ban<span>ko</span>
+      </div>
+      <div className="nav-links">
+        <button className={`nav-link ${page==='compare'?'active':''}`} onClick={()=>setPage('compare')}>Compare Loans</button>
+        <button className={`nav-link ${page==='portals'?'active':''}`} onClick={()=>setPage('portals')}>Bank Portals</button>
+        <button className={`nav-link ${page==='emi'?'active':''}`} onClick={()=>setPage('emi')}>EMI Calculator</button>
+        <button className={`nav-link ${page==='contact'?'active':''}`} onClick={()=>setPage('contact')}>Contact</button>
+        {user ? (
+          <>
+            <button className={`nav-link ${page==='dashboard'?'active':''}`} onClick={()=>setPage('dashboard')}>
+              {user.role==='bank' ? '🏦 Dashboard' : '👤 My Account'}
+            </button>
+            <button className="btn btn-ghost btn-sm" onClick={()=>{ setUser(null); setPage('home'); }}>Logout</button>
+          </>
+        ) : (
+          <>
+            <button className="btn btn-outline btn-sm" onClick={()=>openAuth('login')}>Login</button>
+            <button className="btn btn-primary btn-sm" onClick={()=>openAuth('signup')}>Sign Up Free</button>
+          </>
+        )}
+      </div>
+    </nav>
+  );
+}
+
+// ── AUTH MODAL ────────────────────────────────────────────────────────────────
+function AuthModal({ mode: initialMode, onClose, onAuth }) {
+  const [mode, setMode] = useState(initialMode); // login | signup
+  const [role, setRole] = useState('user'); // user | bank
+  const [step, setStep] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [form, setForm] = useState({
+    email:'', password:'', full_name:'', phone:'',
+    date_of_birth:'', annual_income:'', employment_type:'salaried', city:'', state:'',
+    bank_name:'', bank_code:'', website_url:'', bank_type:'private',
+    established_year:'', headquarters:'',
+  });
+
+  const set = (k,v) => setForm(f=>({...f,[k]:v}));
+
+  const totalSteps = mode==='signup' ? (role==='bank' ? 3 : 2) : 1;
+
+  const handleSubmit = async () => {
+    setLoading(true); setError('');
+    await new Promise(r=>setTimeout(r,800));
+    if (!form.email || !form.password) { setError('Email and password are required.'); setLoading(false); return; }
+    if (mode==='signup' && !form.full_name) { setError('Full name is required.'); setLoading(false); return; }
+    onAuth({ email: form.email, full_name: form.full_name || form.email.split('@')[0], role, bank_name: form.bank_name });
+    setLoading(false);
+  };
+
+  return (
+    <div className="modal-overlay" onClick={(e)=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal">
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:24}}>
+          <div className="modal-logo">ban<span>ko</span></div>
+          <button className="modal-close" onClick={onClose}>✕</button>
+        </div>
+
+        {mode==='login' ? (
+          <>
+            <h2>Welcome back</h2>
+            <p>Login to compare loans & manage your profile</p>
+            {error && <div className="alert alert-error">{error}</div>}
+            <div className="form-group">
+              <label className="form-label">Email Address</label>
+              <input className="form-control" type="email" placeholder="you@example.com" value={form.email} onChange={e=>set('email',e.target.value)}/>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Password</label>
+              <input className="form-control" type="password" placeholder="••••••••" value={form.password} onChange={e=>set('password',e.target.value)}/>
+            </div>
+            <button className="btn btn-primary btn-block btn-lg mt-24" onClick={handleSubmit} disabled={loading}>
+              {loading ? 'Logging in...' : 'Login to Banko'}
+            </button>
+            <div className="switch-link">Don't have an account? <a onClick={()=>{setMode('signup');setStep(1);}}>Sign up free</a></div>
+          </>
+        ) : (
+          <>
+            <h2>{step===1 && role==='user' ? 'Create Account' : step===1 && role==='bank' ? 'Register Bank' : step===2 ? 'Your Details' : 'Bank Details'}</h2>
+            <p>Step {step} of {totalSteps}</p>
+
+            <div className="stepper">
+              {Array.from({length:totalSteps}).map((_,i)=>(
+                <div className="step" key={i}>
+                  <div className={`step-dot ${step>i+1?'done':step===i+1?'active':''}`}>{step>i+1?'✓':i+1}</div>
+                  <div className={`step-label ${step===i+1?'active':''}`}>{['Choose Role','Personal Info','Bank Info'][i]}</div>
+                </div>
+              ))}
+            </div>
+
+            {error && <div className="alert alert-error">{error}</div>}
+
+            {step===1 && (
+              <>
+                <div className="signup-role-toggle">
+                  <div className={`role-card ${role==='user'?'active':''}`} onClick={()=>setRole('user')}>
+                    <div className="role-card-icon">🙋</div>
+                    <div className="role-card-title">Loan Seeker</div>
+                    <div className="role-card-sub">I want to compare & apply for loans</div>
+                  </div>
+                  <div className={`role-card ${role==='bank'?'active':''}`} onClick={()=>setRole('bank')}>
+                    <div className="role-card-icon">🏦</div>
+                    <div className="role-card-title">Bank / NBFC</div>
+                    <div className="role-card-sub">I want to list my loan products</div>
+                  </div>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Email Address</label>
+                  <input className="form-control" type="email" placeholder="you@example.com" value={form.email} onChange={e=>set('email',e.target.value)}/>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Password</label>
+                  <input className="form-control" type="password" placeholder="Min. 8 characters" value={form.password} onChange={e=>set('password',e.target.value)}/>
+                </div>
+                <button className="btn btn-primary btn-block btn-lg mt-16" onClick={()=>{if(!form.email||!form.password){setError('Fill email & password');return;}setError('');setStep(2);}}>
+                  Continue →
+                </button>
+              </>
+            )}
+
+            {step===2 && role==='user' && (
+              <>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label className="form-label">Full Name</label>
+                    <input className="form-control" placeholder="Rahul Sharma" value={form.full_name} onChange={e=>set('full_name',e.target.value)}/>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Phone</label>
+                    <input className="form-control" placeholder="9876543210" value={form.phone} onChange={e=>set('phone',e.target.value)}/>
+                  </div>
+                </div>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label className="form-label">Date of Birth</label>
+                    <input className="form-control" type="date" value={form.date_of_birth} onChange={e=>set('date_of_birth',e.target.value)}/>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Annual Income (₹)</label>
+                    <input className="form-control" type="number" placeholder="600000" value={form.annual_income} onChange={e=>set('annual_income',e.target.value)}/>
+                  </div>
+                </div>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label className="form-label">Employment Type</label>
+                    <select className="form-control" value={form.employment_type} onChange={e=>set('employment_type',e.target.value)}>
+                      <option value="salaried">Salaried</option>
+                      <option value="self-employed">Self Employed</option>
+                      <option value="business">Business Owner</option>
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">City</label>
+                    <input className="form-control" placeholder="Bengaluru" value={form.city} onChange={e=>set('city',e.target.value)}/>
+                  </div>
+                </div>
+                <div className="flex gap-8 mt-16">
+                  <button className="btn btn-ghost btn-block" onClick={()=>setStep(1)}>← Back</button>
+                  <button className="btn btn-primary btn-block btn-lg" onClick={handleSubmit} disabled={loading}>
+                    {loading ? 'Creating...' : '🎉 Create Account'}
+                  </button>
+                </div>
+              </>
+            )}
+
+            {step===2 && role==='bank' && (
+              <>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label className="form-label">Contact Person Name</label>
+                    <input className="form-control" placeholder="Rajesh Kumar" value={form.full_name} onChange={e=>set('full_name',e.target.value)}/>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Contact Phone</label>
+                    <input className="form-control" placeholder="9876543210" value={form.phone} onChange={e=>set('phone',e.target.value)}/>
+                  </div>
+                </div>
+                <button className="btn btn-primary btn-block mt-8" onClick={()=>{if(!form.full_name){setError('Contact name required');return;}setError('');setStep(3);}}>Continue →</button>
+                <button className="btn btn-ghost btn-block mt-8" onClick={()=>setStep(1)}>← Back</button>
+              </>
+            )}
+
+            {step===3 && role==='bank' && (
+              <>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label className="form-label">Bank Name</label>
+                    <input className="form-control" placeholder="ABC Bank Ltd." value={form.bank_name} onChange={e=>set('bank_name',e.target.value)}/>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Bank Code</label>
+                    <input className="form-control" placeholder="ABCB" value={form.bank_code} onChange={e=>set('bank_code',e.target.value.toUpperCase())}/>
+                  </div>
+                </div>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label className="form-label">Bank Type</label>
+                    <select className="form-control" value={form.bank_type} onChange={e=>set('bank_type',e.target.value)}>
+                      <option value="public">Public Sector</option>
+                      <option value="private">Private Sector</option>
+                      <option value="cooperative">Cooperative</option>
+                      <option value="foreign">Foreign Bank</option>
+                      <option value="nbfc">NBFC</option>
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Established Year</label>
+                    <input className="form-control" type="number" placeholder="1994" value={form.established_year} onChange={e=>set('established_year',e.target.value)}/>
+                  </div>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Headquarters</label>
+                  <input className="form-control" placeholder="Mumbai, Maharashtra" value={form.headquarters} onChange={e=>set('headquarters',e.target.value)}/>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Website URL</label>
+                  <input className="form-control" placeholder="https://www.yourbank.com" value={form.website_url} onChange={e=>set('website_url',e.target.value)}/>
+                </div>
+                <div className="flex gap-8 mt-16">
+                  <button className="btn btn-ghost btn-block" onClick={()=>setStep(2)}>← Back</button>
+                  <button className="btn btn-primary btn-block btn-lg" onClick={handleSubmit} disabled={loading}>
+                    {loading ? 'Registering...' : '🏦 Register Bank'}
+                  </button>
+                </div>
+              </>
+            )}
+
+            {mode==='signup' && step===1 && <div className="switch-link">Already have an account? <a onClick={()=>{setMode('login');setStep(1);}}>Login</a></div>}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── LOAN CARD ─────────────────────────────────────────────────────────────────
+function LoanCard({ loan, onCompare, compareList, onApply }) {
+  const inCompare = compareList.includes(loan.id);
+  const emi = calcEMI(1000000, loan.min_interest_rate, 240);
+
+  return (
+    <div className="loan-card">
+      {loan.min_interest_rate < 9 && <div className="loan-card-badge">Lowest Rate</div>}
+      {loan.processing_fee_percent === 0 && <div className="loan-card-badge orange">Zero Fee</div>}
+      <div className="bank-logo">{loan.bank.bank_code[0]}</div>
+      <div className="loan-card-body">
+        <div className="bank-name">{loan.bank.bank_name}</div>
+        <div className="loan-name">{loan.product_name}</div>
+        <div className="loan-stats">
+          <div className="loan-stat">
+            <div className="loan-stat-val green">{loan.min_interest_rate}%</div>
+            <div className="loan-stat-label">Interest p.a.</div>
+          </div>
+          <div className="loan-stat">
+            <div className="loan-stat-val">{fmt(loan.min_amount)} – {loan.max_amount>=10000000?'₹'+Math.round(loan.max_amount/10000000)+'Cr':'₹'+Math.round(loan.max_amount/100000)+'L'}</div>
+            <div className="loan-stat-label">Loan Amount</div>
+          </div>
+          <div className="loan-stat">
+            <div className="loan-stat-val">{Math.round(loan.max_tenure_months/12)} yrs</div>
+            <div className="loan-stat-label">Max Tenure</div>
+          </div>
+          <div className="loan-stat">
+            <div className="loan-stat-val">₹{fmtNum(Math.round(emi))}</div>
+            <div className="loan-stat-label">EMI/₹10L</div>
+          </div>
+        </div>
+        <div style={{marginTop:10, display:'flex', gap:6, flexWrap:'wrap'}}>
+          <span className="chip chip-green">🏷 {loan.processing_fee_percent===0?'Zero Processing Fee':`${loan.processing_fee_percent}% Fee`}</span>
+          <span className={`chip ${loan.bank.bank_type==='public'?'chip-blue':'chip-orange'}`}>{loan.bank.bank_type==='public'?'🏛 Public':'🏢 Private'}</span>
+          {loan.prepayment_penalty==='Nil' && <span className="chip chip-yellow">✅ No Prepayment</span>}
+        </div>
+        {loan.features && (
+          <div style={{marginTop:8, fontSize:13, color:'var(--text-3)'}}>
+            ✦ {loan.features.split(',').slice(0,3).join(' · ')}
+          </div>
+        )}
+      </div>
+      <div className="loan-card-actions">
+        <button className="btn btn-primary btn-sm" onClick={()=>onApply(loan)}>Apply Now</button>
+        <button className={`btn btn-sm ${inCompare?'btn-accent':'btn-ghost'}`} onClick={()=>onCompare(loan.id)}>
+          {inCompare ? '✓ Added' : '+ Compare'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── COMPARE VIEW ──────────────────────────────────────────────────────────────
+function CompareView({ ids, allLoans, onClose }) {
+  const loans = allLoans.filter(l=>ids.includes(l.id)).slice(0,3);
+  if (loans.length === 0) return (
+    <div className="empty-state"><div className="empty-state-icon">📊</div><h3>No loans to compare</h3><p>Add loans using the "+ Compare" button</p></div>
+  );
+  const rows = [
+    { key:'Interest Rate', fn: l=><span style={{color:'var(--primary)',fontWeight:700}}>{l.min_interest_rate}% – {l.max_interest_rate}%</span>, cmp: l=>l.min_interest_rate, best:'min' },
+    { key:'Loan Amount', fn: l=>`${fmt(l.min_amount)} – ${fmt(l.max_amount)}` },
+    { key:'Tenure', fn: l=>`${l.min_tenure_months/12}–${l.max_tenure_months/12} years` },
+    { key:'Processing Fee', fn: l=>l.processing_fee_percent===0?<span className="chip chip-green">Zero Fee</span>:`${l.processing_fee_percent}%`, cmp: l=>l.processing_fee_percent, best:'min' },
+    { key:'Min Credit Score', fn: l=>l.min_credit_score===0?'Not Required':l.min_credit_score, cmp: l=>l.min_credit_score, best:'min' },
+    { key:'Prepayment', fn: l=>l.prepayment_penalty },
+    { key:'Bank Type', fn: l=><span className={`chip ${l.bank.bank_type==='public'?'chip-blue':'chip-orange'}`}>{l.bank.bank_type}</span> },
+  ];
+  const getBest = (row) => {
+    if (!row.cmp || !row.best) return null;
+    const vals = loans.map(l=>row.cmp(l));
+    const best = row.best==='min' ? Math.min(...vals) : Math.max(...vals);
+    return best;
+  };
+
+  return (
+    <div>
+      <div className="section-header">
+        <h2>Compare Loans ({loans.length})</h2>
+        <button className="btn btn-ghost btn-sm" onClick={onClose}>✕ Clear Compare</button>
+      </div>
+      <div className="table-wrap">
+        <table className="compare-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              {loans.map(l=>(
+                <th key={l.id}>
+                  <div style={{display:'flex',alignItems:'center',gap:8}}>
+                    <div style={{width:32,height:32,borderRadius:8,background:'var(--primary-light)',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:800,color:'var(--primary)',fontSize:13}}>{l.bank.bank_code[0]}</div>
+                    <div><div style={{fontWeight:700,fontSize:13}}>{l.bank.bank_name}</div><div style={{fontWeight:400,fontSize:12,color:'var(--text-3)'}}>{l.product_name}</div></div>
+                  </div>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(row=>{
+              const best = getBest(row);
+              return (
+                <tr key={row.key}>
+                  <td>{row.key}</td>
+                  {loans.map(l=>{
+                    const isBest = best !== null && row.cmp && row.cmp(l)===best;
+                    return <td key={l.id} className={isBest?'compare-best':''}>{row.fn(l)}</td>;
+                  })}
+                </tr>
+              );
+            })}
+            <tr>
+              <td>Action</td>
+              {loans.map(l=><td key={l.id}><button className="btn btn-primary btn-sm">Apply Now</button></td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// ── EMI CALCULATOR PAGE ───────────────────────────────────────────────────────
+function EMIPage() {
+  const [principal, setPrincipal] = useState(1000000);
+  const [rate, setRate] = useState(8.5);
+  const [tenure, setTenure] = useState(240);
+  const emi = calcEMI(principal, rate, tenure);
+  const total = emi * tenure;
+  const interest = total - principal;
+  const pct = Math.round(interest / total * 100);
+
+  return (
+    <div className="container section">
+      <div className="page-header"><h2>EMI Calculator</h2><p>Plan your loan repayments with confidence</p></div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:32,alignItems:'start'}}>
+        <div className="card" style={{padding:32}}>
+          <h3 style={{marginBottom:24}}>Loan Details</h3>
+          <div className="form-group">
+            <label className="form-label">Loan Amount</label>
+            <input className="form-control" type="range" min="50000" max="10000000" step="50000" value={principal} onChange={e=>setPrincipal(+e.target.value)}/>
+            <div className="range-labels"><span>₹50K</span><span style={{fontWeight:700,color:'var(--primary)',fontSize:16}}>{fmt(principal)}</span><span>₹1Cr</span></div>
+          </div>
+          <div className="form-group mt-16">
+            <label className="form-label">Interest Rate (% p.a.)</label>
+            <input className="form-control" type="range" min="6" max="24" step="0.25" value={rate} onChange={e=>setRate(+e.target.value)}/>
+            <div className="range-labels"><span>6%</span><span style={{fontWeight:700,color:'var(--primary)',fontSize:16}}>{rate}%</span><span>24%</span></div>
+          </div>
+          <div className="form-group mt-16">
+            <label className="form-label">Loan Tenure</label>
+            <input className="form-control" type="range" min="6" max="360" step="6" value={tenure} onChange={e=>setTenure(+e.target.value)}/>
+            <div className="range-labels"><span>6 mo</span><span style={{fontWeight:700,color:'var(--primary)',fontSize:16}}>{tenure>=12?`${Math.round(tenure/12)} yrs`:tenure+' mo'}</span><span>30 yrs</span></div>
+          </div>
+        </div>
+        <div>
+          <div className="emi-widget">
+            <h3>Monthly EMI</h3>
+            <div className="emi-amount">{fmt(Math.round(emi))}</div>
+            <div className="emi-label">per month for {tenure>=12?`${Math.round(tenure/12)} years`:tenure+' months'}</div>
+            <div className="emi-result">
+              <div className="emi-breakdown">
+                <div className="emi-item"><div className="emi-item-val">{fmt(Math.round(principal))}</div><div className="emi-item-label">Principal</div></div>
+                <div className="emi-item"><div className="emi-item-val">{fmt(Math.round(interest))}</div><div className="emi-item-label">Total Interest ({pct}%)</div></div>
+                <div className="emi-item"><div className="emi-item-val">{fmt(Math.round(total))}</div><div className="emi-item-label">Total Payment</div></div>
+              </div>
+            </div>
+          </div>
+          <div className="card mt-16" style={{padding:20}}>
+            <div style={{marginBottom:12,fontWeight:700,fontSize:14}}>Payment Breakdown</div>
+            <div style={{background:'var(--bg-3)',borderRadius:8,overflow:'hidden',height:20,display:'flex'}}>
+              <div style={{background:'var(--primary)',width:`${100-pct}%`,height:'100%',borderRadius:'8px 0 0 8px'}}/>
+              <div style={{background:'var(--accent)',width:`${pct}%`,height:'100%',borderRadius:'0 8px 8px 0'}}/>
+            </div>
+            <div style={{display:'flex',gap:16,marginTop:10,fontSize:13}}>
+              <span><span style={{display:'inline-block',width:10,height:10,background:'var(--primary)',borderRadius:2,marginRight:6}}/>Principal {100-pct}%</span>
+              <span><span style={{display:'inline-block',width:10,height:10,background:'var(--accent)',borderRadius:2,marginRight:6}}/>Interest {pct}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── BANK PORTALS PAGE ─────────────────────────────────────────────────────────
+function PortalsPage() {
+  return (
+    <div className="container section">
+      <div className="page-header">
+        <h2>Bank Portals</h2>
+        <p>Direct links to official bank websites, loan pages, and contact pages</p>
+      </div>
+      <div className="alert alert-info">🔗 All links redirect to official bank websites. Banko is not affiliated with any bank.</div>
+      <div className="portal-grid">
+        {BANK_PORTALS.map(b=>(
+          <div className="portal-card" key={b.code}>
+            <div className="portal-card-header">
+              <div className="portal-bank-icon">{b.icon}</div>
+              <div><div className="portal-bank-name">{b.name}</div><div className="portal-bank-type">{b.type}</div></div>
+            </div>
+            <div className="portal-links">
+              <a className="portal-link-item" href={b.portal} target="_blank" rel="noreferrer">
+                <span>🌐</span><span>Official Website</span><span style={{color:'var(--text-3)'}}>↗</span>
+              </a>
+              <a className="portal-link-item" href={b.loans} target="_blank" rel="noreferrer">
+                <span>💰</span><span>Loan Products</span><span style={{color:'var(--text-3)'}}>↗</span>
+              </a>
+              <a className="portal-link-item" href={b.contact} target="_blank" rel="noreferrer">
+                <span>📞</span><span>Contact Us</span><span style={{color:'var(--text-3)'}}>↗</span>
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── CONTACT PAGE ──────────────────────────────────────────────────────────────
+function ContactPage({ showToast }) {
+  const [form, setForm] = useState({ name:'', email:'', phone:'', subject:'', message:'', inquiry_type:'general', bank_id:'' });
+  const [sent, setSent] = useState(false);
+  const set = (k,v) => setForm(f=>({...f,[k]:v}));
+
+  const handleSubmit = async () => {
+    if (!form.name || !form.email || !form.message) { showToast('Please fill all required fields','error'); return; }
+    await new Promise(r=>setTimeout(r,600));
+    setSent(true); showToast('Inquiry sent successfully!','success');
+  };
+
+  return (
+    <div className="container section">
+      <div className="page-header"><h2>Contact Us</h2><p>Reach out to us or contact a specific bank</p></div>
+      <div className="contact-layout">
+        <div className="contact-info-card">
+          <h3>We're here to help</h3>
+          <p>Whether you have a loan query, need help comparing options, or want to report an issue — our team is ready to assist.</p>
+          <div className="contact-methods">
+            <div className="contact-method"><div className="contact-method-icon">📧</div><div><div className="contact-method-title">Email Support</div><div className="contact-method-val">support@banko.in</div></div></div>
+            <div className="contact-method"><div className="contact-method-icon">📞</div><div><div className="contact-method-title">Phone</div><div className="contact-method-val">1800-BANKO-01 (Toll Free)</div></div></div>
+            <div className="contact-method"><div className="contact-method-icon">🕒</div><div><div className="contact-method-title">Working Hours</div><div className="contact-method-val">Mon–Sat, 9AM–7PM IST</div></div></div>
+            <div className="contact-method"><div className="contact-method-icon">📍</div><div><div className="contact-method-title">Office</div><div className="contact-method-val">Koramangala, Bengaluru – 560034</div></div></div>
+          </div>
+        </div>
+        {sent ? (
+          <div className="card" style={{padding:40,textAlign:'center'}}>
+            <div style={{fontSize:56,marginBottom:16}}>✅</div>
+            <h3 style={{fontSize:22,fontWeight:800}}>Inquiry Sent!</h3>
+            <p style={{color:'var(--text-2)',marginTop:8}}>We've received your message and will respond within 24 hours.</p>
+            <button className="btn btn-primary mt-24" onClick={()=>setSent(false)}>Send Another</button>
+          </div>
+        ) : (
+          <div className="card" style={{padding:32}}>
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label">Your Name *</label>
+                <input className="form-control" placeholder="Rahul Sharma" value={form.name} onChange={e=>set('name',e.target.value)}/>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Email *</label>
+                <input className="form-control" type="email" placeholder="you@example.com" value={form.email} onChange={e=>set('email',e.target.value)}/>
+              </div>
+            </div>
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label">Phone</label>
+                <input className="form-control" placeholder="9876543210" value={form.phone} onChange={e=>set('phone',e.target.value)}/>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Inquiry Type</label>
+                <select className="form-control" value={form.inquiry_type} onChange={e=>set('inquiry_type',e.target.value)}>
+                  <option value="general">General Query</option>
+                  <option value="loan_query">Loan Query</option>
+                  <option value="complaint">Complaint</option>
+                  <option value="callback">Request Callback</option>
+                </select>
+              </div>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Contact Specific Bank</label>
+              <select className="form-control" value={form.bank_id} onChange={e=>set('bank_id',e.target.value)}>
+                <option value="">— Banko Support Team —</option>
+                {BANK_PORTALS.map(b=><option key={b.code} value={b.code}>{b.name}</option>)}
+              </select>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Subject</label>
+              <input className="form-control" placeholder="How can we help?" value={form.subject} onChange={e=>set('subject',e.target.value)}/>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Message *</label>
+              <textarea className="form-control" rows={5} placeholder="Describe your query in detail..." value={form.message} onChange={e=>set('message',e.target.value)} style={{resize:'vertical'}}/>
+            </div>
+            <button className="btn btn-primary btn-block btn-lg mt-8" onClick={handleSubmit}>Send Inquiry →</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── BANK DASHBOARD ────────────────────────────────────────────────────────────
+function BankDashboard({ user, showToast }) {
+  const [section, setSection] = useState('overview');
+  const [loans, setLoans] = useState([
+    { id:1, product_name:"My Home Loan", loan_type:"home", min_interest_rate:8.9, max_interest_rate:10.5, min_amount:500000, max_amount:20000000, max_tenure_months:300, processing_fee_percent:0.5, is_active:true, applications:12 },
+    { id:2, product_name:"Personal Loan Flexi", loan_type:"personal", min_interest_rate:11.5, max_interest_rate:16, min_amount:50000, max_amount:2000000, max_tenure_months:60, processing_fee_percent:2, is_active:true, applications:8 },
+  ]);
+  const [showAdd, setShowAdd] = useState(false);
+  const [newLoan, setNewLoan] = useState({ product_name:'', loan_type:'home', min_interest_rate:'', max_interest_rate:'', min_amount:'', max_amount:'', min_tenure_months:'12', max_tenure_months:'', processing_fee_percent:'0' });
+  const setNL = (k,v) => setNewLoan(f=>({...f,[k]:v}));
+
+  const addLoan = () => {
+    if (!newLoan.product_name || !newLoan.min_interest_rate) { showToast('Fill required fields','error'); return; }
+    setLoans(l=>[...l, { ...newLoan, id: Date.now(), is_active:true, applications:0, min_interest_rate:+newLoan.min_interest_rate, max_interest_rate:+newLoan.max_interest_rate, min_amount:+newLoan.min_amount, max_amount:+newLoan.max_amount, max_tenure_months:+newLoan.max_tenure_months, processing_fee_percent:+newLoan.processing_fee_percent }]);
+    setShowAdd(false); showToast('Loan product added!','success');
+  };
+
+  const menuItems = [
+    { key:'overview', icon:'📊', label:'Overview' },
+    { key:'loans', icon:'💰', label:'My Loan Products' },
+    { key:'applications', icon:'📋', label:'Applications' },
+    { key:'inquiries', icon:'💬', label:'Inquiries' },
+    { key:'profile', icon:'🏦', label:'Bank Profile' },
+  ];
+
+  return (
+    <div className="dashboard">
+      <div className="sidebar">
+        <div style={{padding:'0 8px 20px',fontWeight:700,fontSize:13,color:'var(--text-3)',textTransform:'uppercase',letterSpacing:'0.08em'}}>Dashboard</div>
+        <div className="sidebar-menu">
+          {menuItems.map(m=>(
+            <div className={`sidebar-item ${section===m.key?'active':''}`} key={m.key} onClick={()=>setSection(m.key)}>
+              <span className="sidebar-item-icon">{m.icon}</span>{m.label}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="dashboard-content">
+        {section==='overview' && (
+          <>
+            <div className="page-header"><h2>Welcome, {user.bank_name||user.full_name} 👋</h2><p>Here's what's happening with your loan products</p></div>
+            <div className="stat-grid">
+              {[{icon:'💰',color:'#e6f9f5',val:loans.length,label:'Active Products'},{icon:'📋',color:'#eff6ff',val:loans.reduce((a,l)=>a+l.applications,0),label:'Total Applications'},{icon:'👁',color:'#fff3ee',val:'4,231',label:'Profile Views'},{icon:'✅',color:'#fffbeb',val:'86%',label:'Approval Rate'}].map((s,i)=>(
+                <div className="stat-card" key={i}>
+                  <div className="stat-card-icon" style={{background:s.color}}>{s.icon}</div>
+                  <div className="stat-card-val">{s.val}</div>
+                  <div className="stat-card-label">{s.label}</div>
+                </div>
+              ))}
+            </div>
+            <div className="card">
+              <div className="section-header" style={{marginBottom:16}}><h2 style={{fontSize:16}}>Recent Loan Products</h2><button className="btn btn-primary btn-sm" onClick={()=>setSection('loans')}>Manage All</button></div>
+              <div className="table-wrap">
+                <table><thead><tr><th>Product</th><th>Type</th><th>Rate</th><th>Amount</th><th>Applications</th><th>Status</th></tr></thead>
+                <tbody>{loans.map(l=>(
+                  <tr key={l.id}>
+                    <td><strong>{l.product_name}</strong></td>
+                    <td><span className="chip chip-blue">{l.loan_type}</span></td>
+                    <td style={{color:'var(--primary)',fontWeight:700}}>{l.min_interest_rate}%+</td>
+                    <td>{fmt(l.min_amount)} – {fmt(l.max_amount)}</td>
+                    <td>{l.applications}</td>
+                    <td><span className={`chip ${l.is_active?'chip-green':'chip-orange'}`}>{l.is_active?'Active':'Inactive'}</span></td>
+                  </tr>
+                ))}</tbody></table>
+              </div>
+            </div>
+          </>
+        )}
+        {section==='loans' && (
+          <>
+            <div className="page-header"><h2>Loan Products</h2><p>Manage and add your loan offerings</p></div>
+            <button className="btn btn-primary mb-16" onClick={()=>setShowAdd(!showAdd)}>+ Add New Loan Product</button>
+            {showAdd && (
+              <div className="card mb-16" style={{padding:24}}>
+                <h3 style={{marginBottom:20}}>Add Loan Product</h3>
+                <div className="form-row">
+                  <div className="form-group"><label className="form-label">Product Name *</label><input className="form-control" placeholder="e.g. Home Loan Prime" value={newLoan.product_name} onChange={e=>setNL('product_name',e.target.value)}/></div>
+                  <div className="form-group"><label className="form-label">Loan Type</label><select className="form-control" value={newLoan.loan_type} onChange={e=>setNL('loan_type',e.target.value)}>{LOAN_TYPES.filter(t=>t!=='all').map(t=><option key={t} value={t}>{LOAN_TYPE_LABELS[t]}</option>)}</select></div>
+                </div>
+                <div className="form-row">
+                  <div className="form-group"><label className="form-label">Min Interest Rate (%)</label><input className="form-control" type="number" placeholder="8.5" step="0.05" value={newLoan.min_interest_rate} onChange={e=>setNL('min_interest_rate',e.target.value)}/></div>
+                  <div className="form-group"><label className="form-label">Max Interest Rate (%)</label><input className="form-control" type="number" placeholder="12.0" step="0.05" value={newLoan.max_interest_rate} onChange={e=>setNL('max_interest_rate',e.target.value)}/></div>
+                </div>
+                <div className="form-row">
+                  <div className="form-group"><label className="form-label">Min Amount (₹)</label><input className="form-control" type="number" placeholder="100000" value={newLoan.min_amount} onChange={e=>setNL('min_amount',e.target.value)}/></div>
+                  <div className="form-group"><label className="form-label">Max Amount (₹)</label><input className="form-control" type="number" placeholder="5000000" value={newLoan.max_amount} onChange={e=>setNL('max_amount',e.target.value)}/></div>
+                </div>
+                <div className="form-row">
+                  <div className="form-group"><label className="form-label">Max Tenure (months)</label><input className="form-control" type="number" placeholder="240" value={newLoan.max_tenure_months} onChange={e=>setNL('max_tenure_months',e.target.value)}/></div>
+                  <div className="form-group"><label className="form-label">Processing Fee (%)</label><input className="form-control" type="number" placeholder="0.5" step="0.1" value={newLoan.processing_fee_percent} onChange={e=>setNL('processing_fee_percent',e.target.value)}/></div>
+                </div>
+                <div className="flex gap-8 mt-8">
+                  <button className="btn btn-ghost" onClick={()=>setShowAdd(false)}>Cancel</button>
+                  <button className="btn btn-primary" onClick={addLoan}>Add Product</button>
+                </div>
+              </div>
+            )}
+            <div style={{display:'flex',flexDirection:'column',gap:12}}>
+              {loans.map(l=>(
+                <div className="card" key={l.id} style={{padding:20}}>
+                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+                    <div>
+                      <div style={{fontWeight:700,fontSize:16}}>{l.product_name}</div>
+                      <div style={{fontSize:13,color:'var(--text-3)',marginTop:4}}>
+                        {LOAN_TYPE_ICONS[l.loan_type]} {LOAN_TYPE_LABELS[l.loan_type]} · {l.min_interest_rate}–{l.max_interest_rate}% · {fmt(l.min_amount)}–{fmt(l.max_amount)} · {l.applications} Applications
+                      </div>
+                    </div>
+                    <div style={{display:'flex',gap:8,alignItems:'center'}}>
+                      <span className={`chip ${l.is_active?'chip-green':'chip-orange'}`}>{l.is_active?'Active':'Inactive'}</span>
+                      <button className="btn btn-ghost btn-sm" onClick={()=>{setLoans(ls=>ls.map(x=>x.id===l.id?{...x,is_active:!x.is_active}:x));showToast('Status updated','success');}}>Toggle</button>
+                      <button className="btn btn-sm" style={{background:'#fef2f2',color:'var(--red)'}} onClick={()=>{setLoans(ls=>ls.filter(x=>x.id!==l.id));showToast('Deleted','error');}}>Delete</button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+        {section==='applications' && (
+          <><div className="page-header"><h2>Loan Applications</h2></div>
+          <div className="table-wrap"><table><thead><tr><th>Applicant</th><th>Product</th><th>Amount</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            {[{name:'Priya Nair',product:'Home Loan',amount:3500000,date:'2024-12-01',status:'pending'},{name:'Arjun Reddy',product:'Personal Loan',amount:300000,date:'2024-12-02',status:'approved'},{name:'Meena Iyer',product:'Home Loan',amount:6000000,date:'2024-12-04',status:'processing'}].map((a,i)=>(
+              <tr key={i}><td><strong>{a.name}</strong></td><td>{a.product}</td><td>{fmt(a.amount)}</td><td>{a.date}</td>
+              <td><span className={`chip ${a.status==='approved'?'chip-green':a.status==='processing'?'chip-blue':'chip-yellow'}`}>{a.status}</span></td>
+              <td><button className="btn btn-ghost btn-sm">Review</button></td></tr>
+            ))}
+          </tbody></table></div></>
+        )}
+        {section==='inquiries' && (
+          <><div className="page-header"><h2>Customer Inquiries</h2></div>
+          <div className="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Type</th><th>Message</th><th>Status</th></tr></thead>
+          <tbody>
+            {[{name:'Kiran B.',email:'kiran@example.com',type:'loan_query',msg:'Interested in home loan, need more details',status:'open'},{name:'Sunita K.',email:'sunita@example.com',type:'callback',msg:'Please call me regarding home loan eligibility',status:'resolved'}].map((q,i)=>(
+              <tr key={i}><td><strong>{q.name}</strong></td><td>{q.email}</td><td><span className="chip chip-blue">{q.type}</span></td><td style={{maxWidth:200,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{q.msg}</td>
+              <td><span className={`chip ${q.status==='resolved'?'chip-green':'chip-orange'}`}>{q.status}</span></td></tr>
+            ))}
+          </tbody></table></div></>
+        )}
+        {section==='profile' && (
+          <><div className="page-header"><h2>Bank Profile</h2></div>
+          <div className="card" style={{padding:32,maxWidth:600}}>
+            <div className="form-group"><label className="form-label">Bank Name</label><input className="form-control" defaultValue={user.bank_name||'My Bank'}/></div>
+            <div className="form-row">
+              <div className="form-group"><label className="form-label">Bank Type</label><select className="form-control"><option>Private Sector</option><option>Public Sector</option></select></div>
+              <div className="form-group"><label className="form-label">Established Year</label><input className="form-control" type="number" defaultValue="2000"/></div>
+            </div>
+            <div className="form-group"><label className="form-label">Website URL</label><input className="form-control" defaultValue="https://mybank.com"/></div>
+            <div className="form-group"><label className="form-label">Contact Email</label><input className="form-control" defaultValue={user.email}/></div>
+            <div className="form-group"><label className="form-label">Headquarters</label><input className="form-control" defaultValue="Mumbai, Maharashtra"/></div>
+            <div className="form-group"><label className="form-label">Description</label><textarea className="form-control" rows={4} defaultValue="Providing innovative banking solutions since establishment." style={{resize:'vertical'}}/></div>
+            <button className="btn btn-primary mt-8" onClick={()=>showToast('Profile updated!','success')}>Save Changes</button>
+          </div></>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── USER DASHBOARD ────────────────────────────────────────────────────────────
+function UserDashboard({ user, showToast }) {
+  const [section, setSection] = useState('overview');
+  const menuItems = [
+    { key:'overview', icon:'📊', label:'Overview' },
+    { key:'applications', icon:'📋', label:'My Applications' },
+    { key:'saved', icon:'❤️', label:'Saved Loans' },
+    { key:'profile', icon:'👤', label:'My Profile' },
+  ];
+  return (
+    <div className="dashboard">
+      <div className="sidebar">
+        <div style={{padding:'0 8px 20px',fontWeight:700,fontSize:13,color:'var(--text-3)',textTransform:'uppercase',letterSpacing:'0.08em'}}>My Account</div>
+        <div className="sidebar-menu">
+          {menuItems.map(m=><div className={`sidebar-item ${section===m.key?'active':''}`} key={m.key} onClick={()=>setSection(m.key)}><span className="sidebar-item-icon">{m.icon}</span>{m.label}</div>)}
+        </div>
+      </div>
+      <div className="dashboard-content">
+        {section==='overview' && (
+          <>
+            <div className="page-header"><h2>Hi, {user.full_name} 👋</h2><p>Track your loan applications and compare offers</p></div>
+            <div className="stat-grid">
+              {[{icon:'📋',color:'#eff6ff',val:2,label:'Active Applications'},{icon:'💰',color:'#e6f9f5',val:'₹35L',label:'Amount Applied'},{icon:'📊',color:'#fff3ee',val:'720',label:'Credit Score'},{icon:'❤️',color:'#fffbeb',val:3,label:'Saved Loans'}].map((s,i)=>(
+                <div className="stat-card" key={i}><div className="stat-card-icon" style={{background:s.color}}>{s.icon}</div><div className="stat-card-val">{s.val}</div><div className="stat-card-label">{s.label}</div></div>
+              ))}
+            </div>
+            <div className="alert alert-info" style={{marginTop:16}}>💡 <strong>Tip:</strong> A credit score above 750 can get you interest rates as low as 8.5%. <a href="#">Check your credit score free →</a></div>
+          </>
+        )}
+        {section==='applications' && (
+          <><div className="page-header"><h2>My Applications</h2></div>
+          <div className="table-wrap"><table><thead><tr><th>Bank</th><th>Product</th><th>Amount</th><th>Applied On</th><th>Status</th></tr></thead>
+          <tbody>
+            {[{bank:'SBI',product:'Home Loan',amount:3500000,date:'2024-12-01',status:'processing'},{bank:'HDFC',product:'Home Loan',amount:3500000,date:'2024-11-28',status:'approved'}].map((a,i)=>(
+              <tr key={i}><td><strong>{a.bank}</strong></td><td>{a.product}</td><td>{fmt(a.amount)}</td><td>{a.date}</td>
+              <td><span className={`chip ${a.status==='approved'?'chip-green':a.status==='processing'?'chip-blue':'chip-yellow'}`}>{a.status}</span></td></tr>
+            ))}
+          </tbody></table></div></>
+        )}
+        {section==='profile' && (
+          <><div className="page-header"><h2>My Profile</h2></div>
+          <div className="card" style={{padding:32,maxWidth:600}}>
+            <div className="form-row">
+              <div className="form-group"><label className="form-label">Full Name</label><input className="form-control" defaultValue={user.full_name}/></div>
+              <div className="form-group"><label className="form-label">Phone</label><input className="form-control" defaultValue="9876543210"/></div>
+            </div>
+            <div className="form-row">
+              <div className="form-group"><label className="form-label">Annual Income</label><input className="form-control" type="number" defaultValue="800000"/></div>
+              <div className="form-group"><label className="form-label">Employment Type</label><select className="form-control"><option>Salaried</option><option>Self Employed</option></select></div>
+            </div>
+            <div className="form-row">
+              <div className="form-group"><label className="form-label">City</label><input className="form-control" defaultValue="Bengaluru"/></div>
+              <div className="form-group"><label className="form-label">State</label><input className="form-control" defaultValue="Karnataka"/></div>
+            </div>
+            <button className="btn btn-primary mt-8" onClick={()=>showToast('Profile updated!','success')}>Save Changes</button>
+          </div></>
+        )}
+        {section==='saved' && (
+          <><div className="page-header"><h2>Saved Loans</h2></div>
+          <div className="empty-state"><div className="empty-state-icon">❤️</div><h3>No saved loans yet</h3><p>Click ❤️ on any loan to save it for later</p></div></>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── HOME PAGE ─────────────────────────────────────────────────────────────────
+function HomePage({ setPage, openAuth }) {
+  const features = [
+    {icon:'🔍',title:'Smart Comparison',desc:'Compare interest rates, fees & features across 50+ banks side by side'},
+    {icon:'📊',title:'EMI Calculator',desc:'Plan your budget with our real-time EMI calculator'},
+    {icon:'🏦',title:'Bank Portals',desc:'Direct links to official bank websites & contact pages'},
+    {icon:'⚡',title:'Instant Results',desc:'Filter by amount, tenure, credit score & more in real-time'},
+    {icon:'🔒',title:'100% Free & Secure',desc:'No hidden charges. Compare freely without sharing unnecessary data'},
+    {icon:'📞',title:'Expert Guidance',desc:'Contact banks directly or reach our support team for help'},
+  ];
+  return (
+    <>
+      <div className="hero">
+        <div className="container">
+          <div className="hero-inner">
+            <div className="hero-text">
+              <div className="hero-badge">India's Loan Comparison Platform</div>
+              <h1>Find the <em>Lowest Rate</em> Loans Across All Banks</h1>
+              <p>Compare home loans, personal loans, car loans & more from 50+ banks. Make smart decisions with transparent data.</p>
+              <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
+                <button className="btn btn-primary btn-lg" onClick={()=>setPage('compare')}>Compare Loans Now →</button>
+                <button className="btn btn-outline btn-lg" onClick={()=>setPage('emi')}>Calculate EMI</button>
+              </div>
+              <div className="hero-stats">
+                {[{num:'50+',label:'Banks Listed'},{num:'₹10Cr+',label:'Loans Compared'},{num:'2L+',label:'Happy Users'},{num:'6',label:'Loan Types'}].map((s,i)=>(
+                  <div className="hero-stat" key={i}><div className="hero-stat-num">{s.num}</div><div className="hero-stat-label">{s.label}</div></div>
+                ))}
+              </div>
+            </div>
+            <div className="hero-card">
+              <div className="search-card">
+                <h3>Quick Search</h3>
+                <div className="loan-type-tabs">
+                  {LOAN_TYPES.filter(t=>t!=='all').map(t=>(
+                    <div className="loan-tab" key={t} onClick={()=>setPage('compare')}>{LOAN_TYPE_ICONS[t]} {LOAN_TYPE_LABELS[t]}</div>
+                  ))}
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Loan Amount (₹)</label>
+                  <input className="form-control" type="number" placeholder="e.g. 5000000"/>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Tenure</label>
+                  <select className="form-control">
+                    {[12,24,36,60,84,120,180,240,300,360].map(m=><option key={m} value={m}>{m>=12?`${m/12} years`:m+' months'}</option>)}
+                  </select>
+                </div>
+                <button className="btn btn-primary btn-block btn-lg" onClick={()=>setPage('compare')}>🔍 Compare Rates</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="container section">
+        <div style={{textAlign:'center',marginBottom:48}}>
+          <h2 style={{fontSize:32,fontWeight:800,letterSpacing:-0.5}}>Why Choose Banko?</h2>
+          <p style={{color:'var(--text-2)',marginTop:8}}>Everything you need to make the right loan decision</p>
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:24}}>
+          {features.map((f,i)=>(
+            <div className="card" key={i} style={{padding:28}}>
+              <div style={{fontSize:32,marginBottom:14}}>{f.icon}</div>
+              <div style={{fontWeight:700,fontSize:17,marginBottom:6}}>{f.title}</div>
+              <div style={{fontSize:14,color:'var(--text-2)',lineHeight:1.6}}>{f.desc}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div style={{background:'var(--bg-2)',padding:'60px 0'}}>
+        <div className="container">
+          <div style={{textAlign:'center',marginBottom:40}}>
+            <h2 style={{fontSize:28,fontWeight:800,letterSpacing:-0.5}}>Popular Loan Categories</h2>
+          </div>
+          <div style={{display:'flex',gap:12,flexWrap:'wrap',justifyContent:'center'}}>
+            {LOAN_TYPES.filter(t=>t!=='all').map(t=>(
+              <button key={t} className="btn btn-outline" style={{padding:'12px 24px',fontSize:15}} onClick={()=>setPage('compare')}>
+                {LOAN_TYPE_ICONS[t]} {LOAN_TYPE_LABELS[t]}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="container section">
+        <div style={{background:'linear-gradient(135deg, var(--primary), var(--primary-dark))',borderRadius:24,padding:56,textAlign:'center',color:'#fff'}}>
+          <h2 style={{fontSize:32,fontWeight:800}}>Ready to Find Your Best Loan?</h2>
+          <p style={{opacity:0.85,marginTop:8,fontSize:17,marginBottom:32}}>Join 2 lakh+ users who compare loans on Banko</p>
+          <div style={{display:'flex',gap:12,justifyContent:'center'}}>
+            <button className="btn btn-lg" style={{background:'#fff',color:'var(--primary)',fontWeight:700}} onClick={()=>openAuth('signup')}>Sign Up Free</button>
+            <button className="btn btn-lg" style={{background:'rgba(255,255,255,0.15)',color:'#fff',border:'1.5px solid rgba(255,255,255,0.4)'}} onClick={()=>setPage('compare')}>Compare Now →</button>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ── COMPARE PAGE ──────────────────────────────────────────────────────────────
+function ComparePage({ showToast, user, openAuth }) {
+  const [loanType, setLoanType] = useState('all');
+  const [compareList, setCompareList] = useState([]);
+  const [showCompare, setShowCompare] = useState(false);
+  const [maxRate, setMaxRate] = useState(20);
+  const [applyModal, setApplyModal] = useState(null);
+  const [sortBy, setSortBy] = useState('min_interest_rate');
+
+  const toggleCompare = (id) => {
+    if (compareList.includes(id)) { setCompareList(l=>l.filter(x=>x!==id)); return; }
+    if (compareList.length >= 3) { showToast('Max 3 loans can be compared at once','error'); return; }
+    setCompareList(l=>[...l,id]);
+  };
+
+  const filtered = MOCK_LOANS.filter(l=>(loanType==='all'||l.loan_type===loanType) && l.min_interest_rate<=maxRate)
+    .sort((a,b)=> sortBy==='min_interest_rate' ? a.min_interest_rate-b.min_interest_rate : b.max_amount-a.max_amount);
+
+  const handleApply = (loan) => {
+    if (!user) { showToast('Please login to apply','error'); openAuth('login'); return; }
+    setApplyModal(loan);
+  };
+
+  return (
+    <div className="container" style={{paddingTop:32,paddingBottom:60}}>
+      {compareList.length > 0 && (
+        <div style={{position:'sticky',top:64,zIndex:50,background:'#fff',border:'1px solid var(--border)',borderRadius:var_radius,padding:'12px 20px',marginBottom:20,display:'flex',alignItems:'center',justifyContent:'space-between',boxShadow:'var(--shadow-md)'}}>
+          <div style={{fontWeight:600,fontSize:14}}>{compareList.length} loan(s) selected for comparison</div>
+          <button className="btn btn-primary btn-sm" onClick={()=>setShowCompare(true)}>📊 Compare Now</button>
+        </div>
+      )}
+      {showCompare && <div style={{marginBottom:32}}><CompareView ids={compareList} allLoans={MOCK_LOANS} onClose={()=>{setShowCompare(false);setCompareList([]);}}/></div>}
+      <div className="section-header">
+        <div>
+          <h2>Compare Loan Rates</h2>
+          <p style={{color:'var(--text-2)',marginTop:4,fontSize:14}}>Best offers from top banks in India</p>
+        </div>
+      </div>
+
+      <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:24}}>
+        {LOAN_TYPES.map(t=>(
+          <button key={t} className={`loan-tab ${loanType===t?'active':''}`} onClick={()=>setLoanType(t)}>
+            {LOAN_TYPE_ICONS[t]} {LOAN_TYPE_LABELS[t]}
+          </button>
+        ))}
+      </div>
+
+      <div className="main-layout">
+        <div className="filter-sidebar">
+          <div className="filter-card">
+            <div className="filter-title">🔧 Filters</div>
+            <div className="filter-section">
+              <div className="filter-section-title">Max Interest Rate</div>
+              <input type="range" min="8" max="24" step="0.5" value={maxRate} onChange={e=>setMaxRate(+e.target.value)}/>
+              <div className="range-labels"><span>8%</span><span style={{color:'var(--primary)',fontWeight:700}}>{maxRate}%</span><span>24%</span></div>
+            </div>
+            <div className="filter-section">
+              <div className="filter-section-title">Bank Type</div>
+              <div className="filter-options">
+                {['Public Sector','Private Sector','NBFC'].map(t=>(
+                  <label className="filter-option" key={t}><input type="checkbox" defaultChecked/><span>{t}</span></label>
+                ))}
+              </div>
+            </div>
+            <div className="filter-section">
+              <div className="filter-section-title">Employment Type</div>
+              <div className="filter-options">
+                {['Salaried','Self Employed','Business'].map(t=>(
+                  <label className="filter-option" key={t}><input type="checkbox" defaultChecked/><span>{t}</span></label>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="results-area">
+          <div className="sort-bar">
+            <span>Sort by:</span>
+            <select value={sortBy} onChange={e=>setSortBy(e.target.value)}>
+              <option value="min_interest_rate">Lowest Interest Rate</option>
+              <option value="max_amount">Highest Loan Amount</option>
+            </select>
+            <span style={{marginLeft:'auto'}} className="results-count"><strong>{filtered.length}</strong> offers found</span>
+          </div>
+          {filtered.length === 0 ? (
+            <div className="empty-state"><div className="empty-state-icon">🔍</div><h3>No loans found</h3><p>Try adjusting your filters</p></div>
+          ) : (
+            <div style={{display:'flex',flexDirection:'column',gap:16}}>
+              {filtered.map(loan=>(
+                <LoanCard key={loan.id} loan={loan} onCompare={toggleCompare} compareList={compareList} onApply={handleApply}/>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {applyModal && (
+        <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&setApplyModal(null)}>
+          <div className="modal">
+            <div style={{display:'flex',justifyContent:'space-between',marginBottom:20}}>
+              <h2>Apply for Loan</h2>
+              <button className="modal-close" onClick={()=>setApplyModal(null)}>✕</button>
+            </div>
+            <div className="alert alert-info">Applying for <strong>{applyModal.product_name}</strong> from <strong>{applyModal.bank.bank_name}</strong></div>
+            <div style={{display:'flex',gap:16,marginBottom:20}}>
+              <div className="loan-stat"><div className="loan-stat-val green">{applyModal.min_interest_rate}%</div><div className="loan-stat-label">Min Rate p.a.</div></div>
+              <div className="loan-stat"><div className="loan-stat-val">{fmt(applyModal.max_amount)}</div><div className="loan-stat-label">Max Amount</div></div>
+              <div className="loan-stat"><div className="loan-stat-val">{Math.round(applyModal.max_tenure_months/12)} yrs</div><div className="loan-stat-label">Max Tenure</div></div>
+            </div>
+            <div className="form-group"><label className="form-label">Loan Amount (₹)</label><input className="form-control" type="number" placeholder="Enter amount"/></div>
+            <div className="form-group"><label className="form-label">Tenure (months)</label><input className="form-control" type="number" placeholder="e.g. 240"/></div>
+            <div className="form-group"><label className="form-label">Purpose</label><input className="form-control" placeholder="e.g. Purchase flat in Bengaluru"/></div>
+            <button className="btn btn-primary btn-block btn-lg mt-8" onClick={()=>{setApplyModal(null);showToast('Application submitted! Bank will contact you soon.','success');}}>Submit Application →</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// small helper since CSS vars can't be used in JS strings easily
+const var_radius = "12px";
+
+// ── FOOTER ─────────────────────────────────────────────────────────────────────
+function Footer({ setPage }) {
+  return (
+    <footer className="footer">
+      <div className="container">
+        <div className="footer-grid">
+          <div>
+            <div className="footer-logo">ban<span>ko</span></div>
+            <div className="footer-desc">India's trusted loan comparison platform. Compare interest rates from 50+ banks and find the best loan for your needs.</div>
+            <div style={{marginTop:20,fontSize:12,color:'rgba(255,255,255,0.25)'}}>
+              RBI Registered · SEBI Compliant · ISO 27001 Certified
+            </div>
+          </div>
+          <div>
+            <div className="footer-col-title">Products</div>
+            <div className="footer-links">
+              {['Home Loans','Personal Loans','Car Loans','Education Loans','Business Loans','Gold Loans'].map(l=><div className="footer-link" key={l} onClick={()=>setPage('compare')}>{l}</div>)}
+            </div>
+          </div>
+          <div>
+            <div className="footer-col-title">Company</div>
+            <div className="footer-links">
+              {['About Us','Careers','Press','Blog','Partner Banks','Advertise with Us'].map(l=><div className="footer-link" key={l}>{l}</div>)}
+            </div>
+          </div>
+          <div>
+            <div className="footer-col-title">Support</div>
+            <div className="footer-links">
+              {['Contact Us','FAQ','Privacy Policy','Terms of Service','Cookie Policy','Grievance'].map(l=><div className="footer-link" key={l} onClick={l==='Contact Us'?()=>setPage('contact'):undefined}>{l}</div>)}
+            </div>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>© 2024 Banko Technologies Pvt. Ltd. All rights reserved.</span>
+          <span>CIN: U74999KA2024PTC000000 | IRDAI Web Aggregator License No. XXXXXXX</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+// ── ROOT APP ───────────────────────────────────────────────────────────────────
+function App() {
+  const [page, setPage] = useState('home');
+  const [user, setUser] = useState(null);
+  const [authModal, setAuthModal] = useState(null); // 'login' | 'signup' | null
+  const [toast, setToast] = useState(null);
+
+  const showToast = (msg, type='success') => setToast({msg,type});
+  const openAuth = (mode) => setAuthModal(mode);
+
+  const handleAuth = (userData) => {
+    setUser(userData);
+    setAuthModal(null);
+    showToast(`Welcome, ${userData.full_name}! 🎉`, 'success');
+    setPage(userData.role === 'bank' ? 'dashboard' : 'compare');
+  };
+
+  return (
+    <>
+      <Nav page={page} setPage={setPage} user={user} setUser={setUser} openAuth={openAuth}/>
+      <div className="page">
+        {page==='home' && <HomePage setPage={setPage} openAuth={openAuth}/>}
+        {page==='compare' && <ComparePage showToast={showToast} user={user} openAuth={openAuth}/>}
+        {page==='emi' && <EMIPage/>}
+        {page==='portals' && <PortalsPage/>}
+        {page==='contact' && <ContactPage showToast={showToast}/>}
+        {page==='dashboard' && user && (
+          user.role==='bank'
+            ? <BankDashboard user={user} showToast={showToast}/>
+            : <UserDashboard user={user} showToast={showToast}/>
+        )}
+        {page==='dashboard' && !user && (
+          <div className="container section empty-state">
+            <div className="empty-state-icon">🔒</div>
+            <h3>Please login to view dashboard</h3>
+            <button className="btn btn-primary mt-16" onClick={()=>openAuth('login')}>Login Now</button>
+          </div>
+        )}
+      </div>
+      {page !== 'dashboard' && <Footer setPage={setPage}/>}
+      {authModal && <AuthModal mode={authModal} onClose={()=>setAuthModal(null)} onAuth={handleAuth}/>}
+      {toast && <Toast msg={toast.msg} type={toast.type} onClose={()=>setToast(null)}/>}
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('app')).render(<App/>);
+</script>
+</body>
+</html>
